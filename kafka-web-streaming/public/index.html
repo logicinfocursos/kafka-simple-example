@@ -1,0 +1,45 @@
+<!-- public/index.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Streaming com Kafka</title>
+</head>
+<body>
+  <h1>Clique nos botões para enviar eventos ao Kafka!</h1>
+  <button onclick="sendEvent('botao1')">Botão 1</button>
+  <button onclick="sendEvent('botao2')">Botão 2</button>
+  <button onclick="sendEvent('pagina_visitada')">Página Visitada</button>
+
+  <script>
+    // Envia evento para o backend
+    async function sendEvent(tipo) {
+      const payload = {
+        tipo: tipo,
+        usuario: 'anonimo',
+        timestamp: new Date().toISOString(),
+        url: window.location.href
+      };
+
+      try {
+        const response = await fetch('/event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          console.log('✅ Evento enviado com sucesso!');
+        } else {
+          console.error('❌ Falha ao enviar evento');
+        }
+      } catch (err) {
+        console.error('Erro na requisição:', err);
+      }
+    }
+
+    // Envia evento de visita automática
+    window.onload = () => sendEvent('pagina_visitada');
+  </script>
+</body>
+</html>
